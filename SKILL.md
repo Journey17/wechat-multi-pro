@@ -23,4 +23,4 @@ macOS 微信多开工具（Pro 版）。基于 [joeseesun/qiaomu-wechat-multi](h
   - 软链接且目标可达（外置盘已挂载）→ 放行
   - 软链接但目标不可达（外置盘未挂载）→ **拒绝启动**
 - 不要修改副本名：名字决定 Bundle ID 和容器路径，改名会导致新容器、旧数据变孤儿
-- 迁移到外置盘的完整方法见 `docs/migrate-to-external-disk.md`
+- 迁移到外置盘：见独立项目 [wechat-data-migrate](https://github.com/Journey17/wechat-data-migrate)

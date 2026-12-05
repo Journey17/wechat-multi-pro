@@ -20,7 +20,7 @@ macOS 微信多开工具（Pro 版），基于 [joeseesun/qiaomu-wechat-multi](h
 | `multi N` 启动 | `start_apps` 开头 `shift` 吞掉第一个参数 → 只启动 N-1 个 | 已修复，启动全部 |
 | `--force` 参数 | 放在首位会被当作未知子命令 | 先剥离再解析 |
 | 外置盘 / 数据目录 | 无检查 | 启动前检查数据目录（软链接）可达性 |
-| 外置盘迁移 | 无 | 附完整方案（见 [docs/](docs/)） |
+| 外置盘迁移 | 无 | 配套独立项目 [wechat-data-migrate](https://github.com/Journey17/wechat-data-migrate) |
 
 ## 系统要求
 
@@ -74,9 +74,11 @@ Bundle ID 由副本名生成（`md5("小微信1.app")` 的前 8 位），因此�
 
 ## 迁移数据到外置盘
 
-副本数据较大时，可以把 `Data/Documents` 迁移到外置 APFS 卷（软链接方式）。迁移后 `rebuild` 完全不受影响，启动检查会自动识别断链状态。
+副本数据较大时，可以把数据目录迁移到外置 APFS 卷。这部分已拆分为独立项目，功能更完整：
 
-完整教程：[docs/migrate-to-external-disk.md](docs/migrate-to-external-disk.md)
+**👉 [wechat-data-migrate](https://github.com/Journey17/wechat-data-migrate)** — 软链接方案，带 `plan` / `apply` / `verify` / `rollback` 子命令，主微信与多开副本通用。
+
+迁移后 `rebuild` 完全不受影响，启动检查会自动识别断链状态。
 
 ## 注意事项
 
@@ -89,7 +91,7 @@ Bundle ID 由副本名生成（`md5("小微信1.app")` 的前 8 位），因此�
 ## Credits
 
 - 原始项目：[joeseesun/qiaomu-wechat-multi](https://github.com/joeseesun/wechat-multi)（MIT），作者 joeseesun（向阳乔木）
-- 本版的固定 Bundle ID 方案、启动前检查与迁移文档为改进部分
+- 本版的固定 Bundle ID 方案与启动前检查为改进部分；外置盘迁移教程独立为 [wechat-data-migrate](https://github.com/Journey17/wechat-data-migrate) 项目
 
 ## ⚠️ 免责声明
 
