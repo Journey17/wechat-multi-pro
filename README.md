@@ -91,6 +91,15 @@ Bundle ID 由副本名生成（`md5("小微信1.app")` 的前 8 位），因此�
 - 原始项目：[joeseesun/qiaomu-wechat-multi](https://github.com/joeseesun/wechat-multi)（MIT），作者 joeseesun（向阳乔木）
 - 本版的固定 Bundle ID 方案、启动前检查与迁移文档为改进部分
 
+## ⚠️ 免责声明
+
+本项目仅供**个人使用、参考和学习**，开源免费，不产生任何盈利。
+
+- 使用本项目涉及 App 副本、重签名、数据目录、软链接等操作，**作者不对数据安全负责**。请在操作前自行备份原始数据（Time Machine 或手动拷贝）。
+- 如遇到任何以本项目名义**收费、售卖、代安装、付费支持**等行为，**均与作者无关**，请注意甄别、谨防上当。
+
+完整声明：[DISCLAIMER.md](DISCLAIMER.md)
+
 ## License
 
 [MIT](LICENSE)
