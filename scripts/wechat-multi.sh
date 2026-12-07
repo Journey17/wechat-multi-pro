@@ -35,8 +35,13 @@ remove_app() {
         if [ $FORCE -eq 1 ]; then
             sudo rm -rf "$dest"
         else
-            read -p "是否删除并重新创建 $1? (y/n): " yn
-            [[ $yn =~ ^[Yy]$ ]] && sudo rm -rf "$dest"
+            read -r -p "是否删除并重新创建 $1? (y/n): " yn
+            if [[ $yn =~ ^[Yy]$ ]]; then
+                sudo rm -rf "$dest"
+            else
+                echo -e "${YELLOW}已取消重建 $1${NC}"
+                return 1
+            fi
         fi
     fi
 }
@@ -63,6 +68,15 @@ resign_app() {
     sudo codesign --force --deep --sign - --timestamp=none "$dest"
 }
 
+# 获取真实用户家目录（避免 sudo 重置 HOME 到 /var/root 导致断链拦截失效）
+get_real_home() {
+    if [ -n "${SUDO_USER:-}" ]; then
+        dscl . -read "/Users/$SUDO_USER" NFSHomeDirectory 2>/dev/null | awk '{print $2}'
+    else
+        printf '%s\n' "$HOME"
+    fi
+}
+
 # 通用数据目录检查：不依赖外置盘路径，只看副本自己的容器状态
 # 只拦截危险情况：Documents 是软链接但目标不可达（外置盘未挂载）
 check_data_dir() {
@@ -72,7 +86,9 @@ check_data_dir() {
 
     local container_id
     container_id=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$info_plist" 2>/dev/null) || return 0
-    local container="$HOME/Library/Containers/$container_id"
+    local real_home
+    real_home=$(get_real_home)
+    local container="$real_home/Library/Containers/$container_id"
     local data_dir="$container/Data/Documents"
 
     # 容器尚未建立（首次运行）→ 放行
@@ -114,17 +130,18 @@ main() {
     case "${1:-}" in
         setup)
             check_wechat
-            remove_app "${BASE_APP_NAME}.app"
+            remove_app "${BASE_APP_NAME}.app" || exit 0
             copy_wechat "${BASE_APP_NAME}.app"
             modify_bundle_id "${BASE_APP_NAME}.app"
             resign_app "${BASE_APP_NAME}.app"
             ;;
         start)
+            check_wechat
             start_apps "WeChat.app" "${BASE_APP_NAME}.app"
             ;;
         auto)
             check_wechat
-            remove_app "${BASE_APP_NAME}.app"
+            remove_app "${BASE_APP_NAME}.app" || exit 0
             copy_wechat "${BASE_APP_NAME}.app"
             modify_bundle_id "${BASE_APP_NAME}.app"
             resign_app "${BASE_APP_NAME}.app"
@@ -132,10 +149,14 @@ main() {
             ;;
         multi)
             local count=${2:-2}
+            if ! [[ "$count" =~ ^[1-9][0-9]*$ ]]; then
+                echo -e "${RED}multi 参数必须为正整数，收到: $count${NC}"
+                exit 1
+            fi
             check_wechat
             for i in $(seq 1 "$count"); do
                 local app_name="${BASE_APP_NAME}${i}.app"
-                remove_app "$app_name"
+                remove_app "$app_name" || continue
                 copy_wechat "$app_name"
                 modify_bundle_id "$app_name"
                 resign_app "$app_name"
@@ -148,7 +169,7 @@ main() {
             local apps=$(list_existing_apps)
             for app_name in $apps; do
                 echo -e "${YELLOW}重建 $app_name ...${NC}"
-                remove_app "$app_name"
+                remove_app "$app_name" || continue
                 copy_wechat "$app_name"
                 modify_bundle_id "$app_name"
                 resign_app "$app_name"

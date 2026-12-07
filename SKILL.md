@@ -8,9 +8,9 @@ macOS 微信多开工具（Pro 版）。基于 [joeseesun/qiaomu-wechat-multi](h
 | --- | --- |
 | "打开两个微信" / "微信双开" | `sudo ./scripts/wechat-multi.sh auto --force` |
 | "打开 N 个微信" / "微信多开 N 个" | `sudo ./scripts/wechat-multi.sh multi N --force` |
-| "再开一个微信" | `open -n /Applications/小微信.app` |
+| "再开一个微信" | `open -n /Applications/小微信.app`（`multi N` 模式请改为 `小微信1.app` 等） |
 | "微信更新了，重建多开" / "修复微信多开" | `sudo ./scripts/wechat-multi.sh rebuild --force` |
-| "关闭所有微信" | `sudo ./scripts/wechat-multi.sh kill` |
+| "关闭所有微信（含主微信）" | `sudo ./scripts/wechat-multi.sh kill` |
 
 ## 关键说明
 
